@@ -7,6 +7,7 @@ public class PlayerJoiner : MonoBehaviour
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private PowerupInventoryUI[] inventoryUIPrefabs = new PowerupInventoryUI[4];
     [SerializeField] private PlayerInput[] playerInput = new PlayerInput[4];
+    public PlayerInput[] RegisteredPlayers => playerInput;
     private bool keyboardJoined = false;
     private HashSet<Gamepad> gamepadJoined = new();
  

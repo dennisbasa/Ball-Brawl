@@ -16,17 +16,12 @@ public class HexGridGenerator : MonoBehaviour
     [SerializeField] private float interval = 5f;
     [SerializeField] private float riseHeight = 20f;
     [SerializeField] private float riseDuration = 2f;
-    private string layerName = "Platform";
-    private readonly List<Transform> miniPlatforms = new();
+    private const string LayerName = "Platform";
+    private readonly List<GameObject> miniPlatforms = new();
 
     private void Start()
     {
         GeneratePlatform();
-        for (int i = 0; i < 5; i++)
-        {
-            StartCoroutine(PlatformRoutine());
-        }
-        
     }
 
     private void GeneratePlatform()
@@ -54,64 +49,28 @@ public class HexGridGenerator : MonoBehaviour
                         transform
                     );
 
-                    miniPlatforms.Add(platform.transform);
-                    platform.gameObject.layer = LayerMask.NameToLayer("Platform");
+                    miniPlatforms.Add(platform);
+                    platform.gameObject.layer = LayerMask.NameToLayer(LayerName);
                 }
             }
         }
     }
 
-    private IEnumerator PlatformRoutine()
-    {
-        while (true)
+    //returns a certain number of tiles without duplication
+    public List<GameObject> SelectTiles(int number)
+    {   
+        var selectedTiles = new List<GameObject>();
+        
+        while (selectedTiles.Count < number)
         {
-            yield return new WaitForSeconds(interval);
+            int index = Random.Range(0, miniPlatforms.Count);
+            GameObject tiles = miniPlatforms[index];
 
-            int randomIndex = Random.Range(0, miniPlatforms.Count);
-
-            Transform selectedPlatform = miniPlatforms[randomIndex];
-
-            yield return StartCoroutine(RaisePlatform(selectedPlatform));
+            if (!selectedTiles.Contains(tiles) && tiles.transform.position.y > transform.position.y)
+            {
+                selectedTiles.Add(tiles);
+            }
         }
-    }
-
-    private IEnumerator RaisePlatform(Transform platform)
-    {
-        Vector3 startPosition = platform.position;
-        Vector3 targetPosition = startPosition + Vector3.down * riseHeight;
-
-        float elapsedTime = 0f;
-
-        while (elapsedTime < riseDuration)
-        {
-            elapsedTime += Time.deltaTime;
-
-            float t = Mathf.SmoothStep(
-                0f,
-                1f,
-                elapsedTime / riseDuration
-            );
-
-            platform.position = Vector3.Lerp(
-                startPosition,
-                targetPosition,
-                t
-            );
-
-            yield return null;
-        }
-
-        platform.position = targetPosition;
-        StartCoroutine(RestorePlatform(platform));
-    }
-
-    private IEnumerator RestorePlatform(Transform platform)
-    {
-        yield return new WaitForSeconds(5f);
-        platform.transform.position = new Vector3(
-            platform.transform.position.x, 
-            gameObject.transform.position.y, 
-            platform.transform.position.z
-            );
+        return selectedTiles;
     }
 }

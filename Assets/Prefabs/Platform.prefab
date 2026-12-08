@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HexGridGenerator
   hexPrefab: {fileID: 8741444182582506312, guid: 0e5672fe6670a1c46b085205eede5206, type: 3}
-  radius: 9
+  radius: 7
   hexSize: 3.5
   interval: 5
   riseHeight: 20
