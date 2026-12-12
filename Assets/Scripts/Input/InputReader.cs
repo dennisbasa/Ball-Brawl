@@ -7,10 +7,12 @@ public class InputReader : MonoBehaviour
     public Vector2 MoveInput {get; private set;}
     public event Action OnJumpPress;
     public event Action<int> OnPowerupUse;
+    public static bool CanMove = true;
     
 
     public void OnMove(InputValue inputValue)
     {
+        if (!CanMove) return;
         MoveInput = inputValue.Get<Vector2>();
     }
 

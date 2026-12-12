@@ -11,21 +11,30 @@ public class PlatformManager : MonoBehaviour
     
     [Header("References")]
     [SerializeField] private HexGridGenerator platformGenerator;
-    public List<GameObject> platforms = new();
-    
     
     [Header("Platform Settings")]
     [SerializeField] private float dropHeight = 20f;
-    [SerializeField] private float  descendDuration = 10f;
+    [SerializeField] private float  descendSpeed = 10f;
+    [SerializeField] private float cycleDelay = 3.0f;
+    
+    [Header("Platform Drop Settings")]
+    [SerializeField] private int minimumPlatform = 3;
+    [SerializeField] private int maxPlatform = 8;
     
     
     [Header("Platform Shake Settings")]
     [SerializeField] private float shakeDuration = 1.5f;
     [SerializeField] private float shakeMagnitude = 0.5f;
-    private Coroutine routine;
-    bool hasStarted = false;
+
     [SerializeField] private float matchTimer = 180f;
     [SerializeField] private float elapsedTime = 0;
+    [SerializeField] private float permanentFallStartTime  = 160f;
+    
+    public List<GameObject> platforms = new();
+    public List<Platform> activePlatforms = new();
+    private Platform platformHandler;
+    
+    
     private void Awake()
     {
         if (platformGenerator == null)
@@ -34,19 +43,20 @@ public class PlatformManager : MonoBehaviour
         }
     }
 
-    private void Start()
+    public void InitiatePlatformCycle()
     {
         StartCoroutine(PlatformCycle());
     }
 
-    private void Update()
+    public void StopPlatformCycle()
     {
-        StartCoroutine(MatchTimer());
+        
     }
-
+    
     private IEnumerator MovePlatforms(Vector3[] tiles)
     {
         bool isMoving = true;
+        SetPlatformState(Platform.PlatformState.Moving);
         while (isMoving)
         {
             isMoving = false;
@@ -57,9 +67,9 @@ public class PlatformManager : MonoBehaviour
                     Vector3.MoveTowards(
                         platforms[i].transform.position,
                         tiles[i],
-                        descendDuration * Time.deltaTime
+                        descendSpeed * Time.deltaTime
                     );
-
+                
                 if (platforms[i].transform.position != tiles[i])
                 {
                     isMoving = true;
@@ -68,11 +78,12 @@ public class PlatformManager : MonoBehaviour
             yield return null;
         }
     }
-
+    
     private IEnumerator ShakePlatforms(Vector3[] tiles)
     {
-        float elapsedTime = 1f;
-        while (elapsedTime < shakeDuration)
+        float shakeElapsedTime = 1f;
+        SetPlatformState(Platform.PlatformState.Shaking);
+        while (shakeElapsedTime < shakeDuration)
         {
             for (int i = 0; i < tiles.Length; i++)
             {
@@ -80,7 +91,7 @@ public class PlatformManager : MonoBehaviour
                 platforms[i].transform.position = tiles[i] + shakeOffset;
             }
             
-            elapsedTime += Time.deltaTime;
+            shakeElapsedTime += Time.deltaTime;
             yield return null;
         }
         
@@ -115,43 +126,63 @@ public class PlatformManager : MonoBehaviour
 
     private IEnumerator PlatformCycle()
     {
-        var random = UnityEngine.Random.Range(3, 8);
-        platforms = platformGenerator.SelectTiles(random);
-        
-        Vector3[] orignalPos = GetPlatformPositions();
-
-        yield return ShakePlatforms(orignalPos);
-
-        Vector3[] dropPos = GetDropPos(orignalPos);
-        yield return MovePlatforms(dropPos);
-
-        if (elapsedTime <= 10f)
+        while (true)
         {
-            yield return new WaitForSeconds(3.0f);
-            yield return MovePlatforms(orignalPos);
-            yield return new WaitForSeconds(3.0f);
-            yield return StartCoroutine(PlatformCycle());
+            var random = UnityEngine.Random.Range(minimumPlatform, maxPlatform);
+            platforms = platformGenerator.SelectTiles(random);
+            
+            if(platforms is null || platforms.Count == 0) 
+                yield break;
+            
+            CachePlatforms();
+            
+            Vector3[] originalPos = GetPlatformPositions();
+
+            yield return ShakePlatforms(originalPos);
+
+            Vector3[] dropPos = GetDropPos(originalPos);
+            yield return MovePlatforms(dropPos);
+            SetPlatformState(Platform.PlatformState.Fallen);
+            SetActivePlatforms(false);
+
+            if (elapsedTime >= permanentFallStartTime )
+                continue;
+            
+            yield return new WaitForSeconds(cycleDelay);
+            SetActivePlatforms(true);
+            yield return MovePlatforms(originalPos);
+            SetPlatformState(Platform.PlatformState.Idle);
+
         }
-        else
-        {
-            for (int i = 0; i < elapsedTime; i++)
-            {
-                yield return new WaitForSeconds(3.0f);
-                yield return StartCoroutine(PlatformCycle());
-            }
-        }
-        
     }
     
-    //TO DO LIST
-    // Create Cycle that depends on matchstate
-    private IEnumerator MatchTimer()
+    private void MatchTimer()
     {
         if (elapsedTime < matchTimer)
         {
             elapsedTime += Time.deltaTime;
         }
-
-        yield return null;
     }
+    private void CachePlatforms()
+    {
+        activePlatforms.Clear();
+        foreach (var tile in platforms)
+            if (tile.TryGetComponent<Platform>(out var p))
+                activePlatforms.Add(p);
+    }
+    private void SetActivePlatforms(bool state)
+    {
+        foreach (var platform in platforms)
+        {
+            platform.SetActive(state);
+        }
+    }
+
+    private void SetPlatformState(Platform.PlatformState newState)
+    {
+        foreach (var platform in activePlatforms)
+            platform.OnPlatformChangeState(newState);
+    }
+    
+    
 }

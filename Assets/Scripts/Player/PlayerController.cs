@@ -8,8 +8,7 @@ public class PlayerController : MonoBehaviour
     {
         Idle,
         Moving,
-        Dash,
-        Dead,
+        KnockOut,
     }
     public States currentState;
     private InputReader inputReader;
@@ -47,7 +46,7 @@ public class PlayerController : MonoBehaviour
                 if (inputReader.MoveInput == Vector2.zero)
                     currentState = States.Idle;
                 break;
-            case States.Dead:
+            case States.KnockOut:
                 break;
             default:
                 break;
@@ -63,7 +62,7 @@ public class PlayerController : MonoBehaviour
             case States.Moving:
                 movement.Move(inputReader.MoveInput);
                 break;
-            case States.Dead:
+            case States.KnockOut:
                 break;
             default:
                 break;

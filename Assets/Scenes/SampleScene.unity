@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 51408715}
   - component: {fileID: 51408716}
+  - component: {fileID: 51408717}
   m_Layer: 0
   m_Name: DeathZone
   m_TagString: Untagged
@@ -173,6 +174,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 500, y: 0.5, z: 500}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &51408717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51408714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6d970784f2756a4c8bc4daaa75119df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathZone
+  platformGenerator: {fileID: 424968339}
+  respawnDelay: 3
+  respawnHeight: 2
 --- !u!1 &87971298
 GameObject:
   m_ObjectHideFlags: 0
@@ -384,7 +400,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8a24a5db73a12d44928de3211f81980, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchManager
+  platformManager: {fileID: 1327244434}
   playerJoiner: {fileID: 1099503821}
+  onStartPress:
+    m_Name: On Start Press
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: c155b32b-7302-4595-a0d0-e70de6756a33
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 3d2d21a1-0f36-4899-899c-bba528d4428c
+      m_Path: <Keyboard>/enter
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: On Start Press
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
 --- !u!4 &226224299
 Transform:
   m_ObjectHideFlags: 0
@@ -1802,11 +1837,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlatformManager
   platformGenerator: {fileID: 424968339}
-  platforms: []
   dropHeight: 10
-  descendDuration: 10
+  descendSpeed: 10
+  cycleDelay: 3
+  minimumPlatform: 3
+  maxPlatform: 8
   shakeDuration: 3
   shakeMagnitude: 0.15
+  matchTimer: 180
+  elapsedTime: 0
+  permanentFallStartTime: 160
+  platforms: []
+  activePlatforms: []
 --- !u!1 &1542973640
 GameObject:
   m_ObjectHideFlags: 0
@@ -2008,7 +2050,7 @@ SceneRoots:
   - {fileID: 51408715}
   - {fileID: 188222717}
   - {fileID: 87971301}
-  - {fileID: 1099503820}
-  - {fileID: 226224299}
   - {fileID: 1156236761}
   - {fileID: 1327244433}
+  - {fileID: 226224299}
+  - {fileID: 1099503820}
